@@ -1,1 +1,13 @@
+# Virtual environments
+venv/
+.venv/
+
+# Gradio runtime files
+.gradio/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# macOS system files
 .DS_Store
