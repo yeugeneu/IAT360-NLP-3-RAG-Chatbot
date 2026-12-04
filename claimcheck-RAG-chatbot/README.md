@@ -58,7 +58,7 @@ Once the models finish loading, open the local URL printed in your terminal (by 
 
 ## Stopping the application
 
-Press **Ctrl+C** to stop. 
+Press **CMD+C** (Windows: **Ctrl+C**) to stop. 
 
 If you wish to exit the Python venv:
 ```bash
