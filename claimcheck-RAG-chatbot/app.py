@@ -41,7 +41,7 @@ device_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
 llm = pipeline(
     "text-generation",
     model=LLM_MODEL_NAME,
-    torch_dtype=device_dtype,
+    dtype="auto",
     device_map="auto",
 )
 

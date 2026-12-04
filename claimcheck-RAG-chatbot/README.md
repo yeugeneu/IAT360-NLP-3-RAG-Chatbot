@@ -1,20 +1,20 @@
 # ClaimCheck: Financial Fact-Checking RAG Chatbot
 
-A Retrieval-Augmented Generation (RAG) chatbot designed to verify financial claims and answer questions using SEC 10-K filings.
+A RAG chatbot designed to verify financial claims and answer questions using 2023 SEC Form 10-K filings.
 
 ## Prerequisites
 
 - **Python:** 3.10 or higher
 
-
 ## Project Structure
 
 ```text
 claimcheck-RAG-chatbot/
-├── app.py               # Web interface entry point (Gradio or Streamlit)
-├── rag_pipeline.py      # Retrieval, metadata filtering, and LLM generation
+├── app.py               # Gradio web interface and RAG pipeline
+├── data/
+│   └── kaggle_clean.csv # Cleaned 2023 SEC 10-K passages, tickers, and aliases
 ├── requirements.txt     # Python dependencies
-└── README.md            # Setup and deployment instructions
+└── README.md            # Setup and usage instructions
 ```
 
 ## Local Setup & Installation
@@ -48,15 +48,15 @@ pip install -r requirements.txt
 
 ## Running the Chatbot Locally
 
-Start the application from the project root:
+Start the application from the `claimcheck-RAG-chatbot/` directory:
 
 ```bash
 python app.py
 ```
 
-Once the models finish loading, open the local URL printed in your terminal (by default: `http://127.0.0.1:7860).
+Once the models finish loading, open the local URL printed in your terminal (by default: `http://127.0.0.1:7860`).
 
 ## Notes for First-Time Run
 
-- **Initial Model Download:** On the first launch, the embedding model (`all-MiniLM-L6-v2`) and LLM weights will download automatically from Hugging Face. This may take a few minutes depending on your internet connection; subsequent runs will load from your local cache.
+- **Initial Model & Dataset Download:** On the first launch, the embedding model (`all-MiniLM-L6-v2`), LLM (`Qwen/Qwen2.5-3B-Instruct`), and precomputed embeddings dataset (`yeugeneu33/iat-360-nlp-3-claimcheck-embeddings`) will download automatically from Hugging Face. This may take a few minutes depending on your internet connection; subsequent runs will load from your local cache.
 - **Stopping the Server:** Press `Ctrl + C` in the terminal to shut down the app, then run `deactivate` to exit the virtual environment.
