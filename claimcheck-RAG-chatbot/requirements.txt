@@ -4,7 +4,6 @@ torch
 sentence-transformers
 datasets
 huggingface-hub
-kagglehub
 pandas
 numpy
 scikit-learn

@@ -1,8 +1,8 @@
 import ast
 import re
+from pathlib import Path
 from typing import Optional
 import gradio as gr
-import kagglehub
 import numpy as np
 import pandas as pd
 import torch
@@ -25,17 +25,12 @@ print("Loading precomputed embeddings from Hugging Face...")
 hf_ds = load_dataset(HF_EMBEDDINGS_REPO, split="train")
 df_emb = hf_ds.to_pandas()
 
-print("Loading ticker metadata...")
-# Reconstruct ticker mapping to match the 6,749 rows in df_emb
-raw_path = kagglehub.dataset_download("yousefsaeedian/financial-q-and-a-10k")
-raw_df = pd.read_csv(f"{raw_path}/Financial-QA-10k.csv")
-raw_df.columns = [c.strip().lower() for c in raw_df.columns]
-meta_df = raw_df[["context", "ticker", "filing"]].dropna(subset=["context", "ticker"]).copy()
-meta_df["context"] = meta_df["context"].map(lambda s: re.sub(r"\s+", " ", str(s)).strip())
-meta_df["ticker"] = meta_df["ticker"].astype(str).str.strip().str.upper()
-meta_df["year"] = meta_df["filing"].astype(str).str.extract(r"(\d{4})")[0].astype("Int64")
-meta_df = meta_df[meta_df["context"].str.len() >= 30]
-meta_df = meta_df.drop_duplicates(subset=["ticker", "year", "context"]).reset_index(drop=True)
+print("Loading cleaned ticker & alias metadata...")
+DATA_PATH = Path(__file__).resolve().parent / "data" / "kaggle_clean.csv"
+meta_df = pd.read_csv(DATA_PATH)
+assert len(meta_df) == len(df_emb), (
+    f"Row count mismatch between {DATA_PATH.name} ({len(meta_df)}) and embeddings ({len(df_emb)})"
+)
 
 # Attach ticker column directly to df_emb
 df_emb["ticker"] = meta_df["ticker"]
@@ -54,75 +49,8 @@ llm = pipeline(
 # 2. Ticker Extraction & Retrieval Logic
 # ---------------------------------------------------------
 TICKER_ALIASES = {
-    "AAPL": ["Apple", "Apple Inc."],
-    "MSFT": ["Microsoft", "Microsoft Corporation"],
-    "NVDA": ["Nvidia", "Nvidia Corporation"],
-    "TSLA": ["Tesla", "Tesla Inc."],
-    "AMZN": ["Amazon", "Amazon.com Inc."],
-    "GOOGL": ["Alphabet", "Google", "Alphabet Inc."],
-    "META": ["Meta", "Facebook", "Meta Platforms Inc."],
-    "LULU": ["Lululemon", "Lululemon Athletica"],
-    "PG": ["Procter & Gamble", "P&G"],
-    "COST": ["Costco", "Costco Wholesale"],
-    "ABNB": ["Airbnb", "Airbnb Inc."],
-    "BRK-A": ["Berkshire Hathaway", "Berkshire"],
-    "AXP": ["American Express", "Amex"],
-    "PTON": ["Peloton", "Peloton Interactive"],
-    "SBUX": ["Starbucks", "Starbucks Corporation"],
-    "NKE": ["Nike", "Nike Inc."],
-    "PLTR": ["Palantir", "Palantir Technologies"],
-    "NFLX": ["Netflix", "Netflix Inc."],
-    "ABBV": ["AbbVie", "AbbVie Inc."],
-    "V": ["Visa", "Visa Inc."],
-    "GME": ["GameStop", "GameStop Corp."],
-    "AMC": ["AMC", "AMC Entertainment"],
-    "CRM": ["Salesforce", "Salesforce.com"],
-    "LLY": ["Eli Lilly", "Lilly"],
-    "AVGO": ["Broadcom", "Broadcom Inc."],
-    "UNH": ["UnitedHealth", "United Healthcare"],
-    "JNJ": ["Johnson & Johnson", "J&J"],
-    "HD": ["Home Depot", "The Home Depot"],
-    "WMT": ["Walmart", "Walmart Inc."],
-    "AMD": ["Advanced Micro Devices", "AMD"],
-    "CVX": ["Chevron", "Chevron Corporation"],
-    "BAC": ["Bank of America", "BofA"],
-    "KO": ["Coca-Cola", "Coca Cola", "Coke"],
-    "T": ["AT&T", "AT&T Inc."],
-    "AZO": ["AutoZone", "AutoZone Inc."],
-    "CAT": ["Caterpillar", "Caterpillar Inc."],
-    "SCHW": ["Charles Schwab", "Schwab"],
-    "CMG": ["Chipotle", "Chipotle Mexican Grill"],
-    "CB": ["Chubb", "Chubb Limited"],
-    "CMCSA": ["Comcast", "Comcast Corporation"],
-    "CVS": ["CVS", "CVS Health"],
-    "DVA": ["DaVita", "DaVita Inc."],
-    "DAL": ["Delta", "Delta Airlines", "Delta Air Lines"],
-    "DLTR": ["Dollar Tree", "Dollar Tree Inc."],
-    "EBAY": ["eBay", "eBay Inc."],
-    "EA": ["Electronic Arts", "EA"],
-    "ENPH": ["Enphase", "Enphase Energy"],
-    "EFX": ["Equifax", "Equifax Inc."],
-    "ETSY": ["Etsy", "Etsy Inc."],
-    "FDX": ["FedEx", "FedEx Corporation"],
-    "F": ["Ford", "Ford Motor", "Ford Motor Company"],
-    "GRMN": ["Garmin", "Garmin Ltd."],
-    "GIS": ["General Mills", "General Mills Inc."],
-    "GM": ["General Motors", "GM"],
-    "GILD": ["Gilead", "Gilead Sciences"],
-    "GS": ["Goldman Sachs", "Goldman Sachs Group"],
-    "HAS": ["Hasbro", "Hasbro Inc."],
-    "HSY": ["Hershey", "Hershey's", "The Hershey Company"],
-    "HPE": ["Hewlett Packard Enterprise", "HPE"],
-    "HLT": ["Hilton", "Hilton Worldwide"],
-    "HPQ": ["HP", "Hewlett-Packard"],
-    "HUM": ["Humana", "Humana Inc."],
-    "IBM": ["IBM", "International Business Machines"],
-    "ICE": ["Intercontinental Exchange", "ICE"],
-    "INTU": ["Intuit", "Intuit Inc."],
-    "IRM": ["Iron Mountain", "Iron Mountain Inc."],
-    "JPM": ["JPMorgan", "JP Morgan", "JPMorgan Chase"],
-    "KR": ["Kroger", "The Kroger Co."],
-    "LVS": ["Las Vegas Sands", "Las Vegas Sands Corp."],
+    row["ticker"]: ast.literal_eval(row["alias"])
+    for _, row in meta_df[["ticker", "alias"]].drop_duplicates().iterrows()
 }
 
 NAME_MAP = {}
