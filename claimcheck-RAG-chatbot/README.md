@@ -56,6 +56,15 @@ python app.py
 
 Once the models finish loading, open the local URL printed in your terminal (by default: `http://127.0.0.1:7860`).
 
+## Stopping the application
+
+Press **CMD+C** (Windows: **Ctrl+C**) to stop. 
+
+If you wish to exit the Python venv:
+```bash
+deactivate
+```
+
 ## Notes for First-Time Run
 
 - **Initial Model & Dataset Download:** On the first launch, the embedding model (`all-MiniLM-L6-v2`), LLM (`Qwen/Qwen2.5-3B-Instruct`), and precomputed embeddings dataset (`yeugeneu33/iat-360-nlp-3-claimcheck-embeddings`) will download automatically from Hugging Face. This may take a few minutes depending on your internet connection; subsequent runs will load from your local cache.
