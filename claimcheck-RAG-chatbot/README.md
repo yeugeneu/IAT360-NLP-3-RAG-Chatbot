@@ -24,7 +24,7 @@ Clone the repository (or unzip the submitted project folder) and navigate into t
 
 ```bash
 git clone https://github.com/yeugeneu/IAT360-NLP-3-RAG-Chatbot.git
-cd IAt360-NLP-3-RAG-Chatbot/claimcheck-RAG-chatbot
+cd IAT360-NLP-3-RAG-Chatbot/claimcheck-RAG-chatbot
 ```
 
 ### 2. Create and Activate a Virtual Environment
