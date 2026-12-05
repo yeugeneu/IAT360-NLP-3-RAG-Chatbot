@@ -27,8 +27,8 @@
 
 - **Knowledge Base — [Financial Q&A 10-K](https://www.kaggle.com/datasets/yousefsaeedian/financial-q-and-a-10k) *(Kaggle)*:**  
   Uses the 10-K report passages (the `context` column) as the retrieval corpus. The `question` and `answer` columns are dropped so the chatbot cannot look up pre-written answers. Passages are cleaned, deduplicated (239 duplicates removed) and labeled with ticker, fiscal year and an `alias` column (company full name and common names). Final corpus: **6,749 passages from 69 companies, all from fiscal year 2023.**
-- **Benchmark Test Set — [Multi-Doc-2025](https://huggingface.co/datasets/Anonymous-Team-HC-RAG/Multi-doc-2025) *(CC BY 4.0)*:**  
-  The original train/validation/test splits are merged, then filtered to the **315 questions** answerable from a fiscal year 2023 report alone (single-company fact and table questions). The company name is added to questions that don't mention it, so the chatbot can identify the company. Used to evaluate factual accuracy and calculations.
+- **Test Set — Our own 120 questions:** [link to test questions and results]  
+  Written by the team (30 per member), each with an expected answer checked against the knowledge base. Most ask for a figure, fact or verdict from the reports, to check whether the chatbot answers correctly; the rest are trick questions designed to find bugs and provoke hallucinations (other years, uncovered companies, false premises, prompt injection, investment advice, no company named), where the expected answer is the response the chatbot should give.
 
 ---
 
@@ -38,7 +38,7 @@
 2. **Data Cleaning & Pre-processing:** Extract, deduplicate, and tag 10-K passages (`context` column) with company, alias and year metadata.
 3. **Embeddings & Indexing:** Generate dense embeddings over the 10-K passage corpus and build the vector index.
 4. **RAG & Guardrails:** Implement company-filtered RAG with refusal guardrails and a verdict response format.
-5. **Evaluation:** Compare No RAG vs. Filtered RAG across the test sets.
+5. **Evaluation:** Compare No RAG vs. Filtered RAG on our 120 test questions, scored by an LLM judge.
 6. **Deployment:** Run the chatbot as a Gradio web app (`claimcheck-RAG-chatbot/`).
 
 ---
@@ -48,13 +48,9 @@
 - **Comparison:**
   1. **No RAG** (base LLM only)
   2. **RAG with Company Filtering** (metadata pre-filtering + similarity search)
-- **Test Sets (Analyzed Separately):**
-  - **Kaggle Questions Sample:** ~50 questions from the Kaggle dataset (not part of the knowledge base), guaranteed to be answerable from our passages.
-  - **Multi-Doc-2025 Subset:** Benchmark questions matching the companies and fiscal year in our knowledge base.
-  - **Custom Test Set (120 Questions, 30 per member):** Written by the team and analyzed separately. Includes fact questions with known answers, paraphrased variations, true/false claims, out-of-scope *"Not found"* queries, two-company comparisons (a known limitation), and adversarial edge cases designed to provoke hallucinations (fake numbers, uncovered companies, investment advice, prompt injection). Each member also graded their 30 answers by hand to check the LLM judge.
-- **Metrics & Error Analysis:**
-    - **LLM-as-a-Judge:** [Flow-Judge-v0.1](https://huggingface.co/flowaicom/Flow-Judge-v0.1) (3.8B parameters, Apache 2.0) compares each answer with its ground-truth answer and gives a correctness score (true/false) and a similarity score (1 to 5), used only where a ground-truth answer exists and compared against our own hand grading.
-  - **Hallucination Rate & Failure Analysis:** Tracks how often the chatbot fabricates answers, paired with a qualitative breakdown of what went wrong and why.
+- **Test Set:** Our 120 questions (30 per member), including fact questions with known answers, paraphrases, aliases, true/false claims, out-of-scope *"Not found"* queries, two-company comparisons (a known limitation), and trick questions designed to provoke hallucinations (fake numbers, uncovered companies, false premises, investment advice, prompt injection).
+- **Metrics:** [Flow-Judge-v0.1](https://huggingface.co/flowaicom/Flow-Judge-v0.1) (3.8B parameters, Apache 2.0) compares each answer with its expected answer and gives a correctness score (true/false) and a similarity score (1 to 5), with written feedback. Results are reported by question category.
+- **Judge limitations:** Answers were not graded by hand, so results rely on the judge, which can favour longer or more confident answers and miss small numerical differences.
 
 ---
 
@@ -62,7 +58,7 @@
 
 - **Scope & Coverage:** Limited to the 69 US companies in our 10-K corpus and to fiscal year 2023; does not cover smaller or international firms, other years, year-over-year trends, or comparisons between two companies (the filter only handles one company per question).
 - **Hallucination Risk:** Mislabeling a false claim as *"Supported"* carries financial risk, which is why exact source citations and strict refusal guardrails are prioritized.
-- **Dataset Quality:** Some AI-generated Q&A pairs in the benchmark dataset may contain minor labeling errors despite expert review.
+- **Dataset Quality:** The Kaggle dataset labels every filing as 2023, but some companies' passages describe fiscal 2022 (e.g. Home Depot, Kroger), so a few answers may come from the previous fiscal year.
 - **Privacy & Disclaimer:** No user queries or personal financial holdings are stored. **ClaimCheck is for educational purposes only and does not constitute financial advice.**
 
 ---
