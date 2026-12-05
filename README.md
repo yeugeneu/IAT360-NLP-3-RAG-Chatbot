@@ -70,8 +70,8 @@
 | Discussion post | Martina | Nov 22 |
 | Model selection | Eugene | Nov 23 |
 | Data cleaning & pre-processing | Ritah, Vinay | Nov 24 |
-| RAG pipeline & guardrails | Eugene, Vinay | Nov 28 |
+| RAG pipeline & guardrails | Eugene| Nov 28 |
 | Integration, testing & evaluation | Eugene, Vinay (link); All (test) | Nov 30 |
 | Presentation slides | Ritah (draft); Martina (edit) | Dec 2–4 |
 | Final presentation | All | Dec 5 |
-| Final report | Martina, Ritah | Dec 8 |
+| Final report | Martina | Dec 8 |
