@@ -1,6 +1,6 @@
 # ClaimCheck — Financial Report Fact-Checking Assistant
 
-**IAT 360 (NLP) | Group 3:** Martina Hokama, Eugene Yu, Ritah Hu, Vinay Kumar
+**IAT 360 (NLP) | Group 3:** Martina Hokama, Eugene Yu, Rita Hu, Vinay Kumar
 
 **ClaimCheck** is a Retrieval-Augmented Generation (RAG) chatbot designed to help everyday investors fact-check claims about public companies against official SEC 10-K annual reports. Users can paste a claim (e.g., *"Apple's effective tax rate was 14.7% in 2023"*) or ask a financial question, and the assistant responds with **Supported**, **Contradicted**, or **Not found in the reports**, quoting the exact report section used to verify the answer.
 
@@ -27,7 +27,7 @@
 
 - **Knowledge Base — [Financial Q&A 10-K](https://www.kaggle.com/datasets/yousefsaeedian/financial-q-and-a-10k) *(Kaggle)*:**  
   Uses the 10-K report passages (the `context` column) as the retrieval corpus. The `question` and `answer` columns are dropped so the chatbot cannot look up pre-written answers. Passages are cleaned, deduplicated (239 duplicates removed) and labeled with ticker, fiscal year and an `alias` column (company full name and common names). Final corpus: **6,749 passages from 69 companies, all from fiscal year 2023.**
-- **Test Set — Our own 120 questions:** [link to test questions and results]  
+- **Test Set — Our own 120 questions:** [test_questions_120.csv](claimcheck-RAG-chatbot/data/test_questions_120.csv) · Results: [results/](results)
   Written by the team (30 per member), each with an expected answer checked against the knowledge base. Most ask for a figure, fact or verdict from the reports, to check whether the chatbot answers correctly; the rest are trick questions designed to find bugs and provoke hallucinations (other years, uncovered companies, false premises, prompt injection, investment advice, no company named), where the expected answer is the response the chatbot should give.
 
 ---
