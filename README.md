@@ -36,14 +36,14 @@
 
 1. **Baseline Testing:** Evaluate `Qwen2.5-3B-Instruct` without RAG.
 2. **Data Cleaning & Pre-processing:** Extract, deduplicate, and tag 10-K passages (`context` column) with company, alias and year metadata.
-3. **Embeddings & Indexing:** Generate dense embeddings over the 10-K passage corpus and build the vector index.
+3. **Embeddings:** Embed all 6,749 passages with all-MiniLM-L6-v2 (stored on Hugging Face); at query time, the question is compared with the matched company's passages by cosine similarity.
 4. **RAG & Guardrails:** Implement company-filtered RAG with refusal guardrails and a verdict response format.
 5. **Evaluation:** Compare No RAG vs. Filtered RAG on our 120 test questions, scored by an LLM judge.
 6. **Deployment:** Run the chatbot as a Gradio web app (`claimcheck-RAG-chatbot/`).
 
 ---
 
-## Evaluation Plan
+## Evaluation & Results
 
 - **Comparison:**
   1. **No RAG** (base LLM only)
@@ -51,6 +51,8 @@
 - **Test Set:** Our 120 questions (30 per member), including fact questions with known answers, paraphrases, aliases, true/false claims, out-of-scope *"Not found"* queries, two-company comparisons (a known limitation), and trick questions designed to provoke hallucinations (fake numbers, uncovered companies, false premises, investment advice, prompt injection).
 - **Metrics:** [Flow-Judge-v0.1](https://huggingface.co/flowaicom/Flow-Judge-v0.1) (3.8B parameters, Apache 2.0) compares each answer with its expected answer and gives a correctness score (true/false) and a similarity score (1 to 5), with written feedback. Results are reported by question category.
 - **Judge limitations:** Answers were not graded by hand, so results rely on the judge, which can favour longer or more confident answers and miss small numerical differences.
+- **Results:** With RAG, 77% of answers were judged correct vs. 14% without RAG (average similarity 4.09 vs. 2.62); on the 69 fact questions, 78% vs. 1%. Full results are in [results/](results).
+- **Retrieval experiment:** On the 69 fact questions, the company filter raised the share of questions where the right passage was retrieved from 59% to 67% at top-3 and from 64% to 78% at top-5.
 
 ---
 
