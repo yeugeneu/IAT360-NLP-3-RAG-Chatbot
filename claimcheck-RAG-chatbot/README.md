@@ -10,11 +10,13 @@ A RAG chatbot designed to verify financial claims and answer questions using 202
 
 ```text
 claimcheck-RAG-chatbot/
-├── app.py               # Gradio web interface and RAG pipeline
+├── app.py                      # Gradio web interface and RAG pipeline
 ├── data/
-│   └── kaggle_clean.csv # Cleaned 2023 SEC 10-K passages, tickers, and aliases
-├── requirements.txt     # Python dependencies
-└── README.md            # Setup and usage instructions
+│   ├── kaggle_clean.csv        # Cleaned 2023 SEC 10-K passages, tickers, and aliases
+│   ├── df_emb.parquet          # Precomputed passage embeddings
+│   └── test_questions_120.csv  # Our 120 test questions with expected answers
+├── requirements.txt            # Python dependencies
+└── README.md                   # Setup and usage instructions
 ```
 
 ## Local Setup & Installation
